@@ -7,13 +7,8 @@ dotenv.config({
 // Port setup
 const app = express();
 const dbConnection = () => {
-  mongoose
-    .connect(process.env.DB_URL)
-    .then((result) => {
-      console.log(`Database connected ${result.connection.host}`);
-    })
-    .catch((error) => {
-      console.log(`Database Error ${error}`);
-    });
+  mongoose.connect(process.env.DB_URL).then((result) => {
+    console.log(`Database connected ${result.connection.host}`);
+  });
 };
 module.exports = dbConnection;

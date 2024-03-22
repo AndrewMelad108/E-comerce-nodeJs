@@ -2,13 +2,14 @@ const express = require("express");
 const morgan = require("morgan");
 const categoryRoutes = require("./routes/categoryRoute.js");
 const dbConnection = require("./config/database");
+const ApiError = require("./utils/apiError");
+const globalError = require("./middlewares/errormiddleware.js");
 const dotenv = require("dotenv");
 const app = express();
 dotenv.config({
   path: "config.env",
 });
-// Port setup
-const port = process.env.PORT || 3001;
+
 // Connect to MongoDB
 dbConnection();
 
@@ -26,6 +27,25 @@ if (process.env.NODE_ENV === "development") {
 // Mount category routes
 app.use("/api/v1/categories", categoryRoutes);
 
-app.listen(port, () => {
+//handle Error in route is not supported
+app.all("*", (req, res, next) => {
+  next(new ApiError(`Cannot find route : ${req.originalUrl}`, 400));
+});
+
+//Global error handler Middleware for express
+app.use(globalError);
+//
+
+// Port setup
+const port = process.env.PORT || 3001;
+const server = app.listen(port, () => {
   console.log(`Server is running on ${port}`);
+});
+// handle Rejections outside express
+process.on("unhandledRejection", (err, req, res) => {
+  console.error("unhandledRejection", err);
+  server.close(() => {
+    console.log("shutting down", err);
+    process.exit(1);
+  });
 });
