@@ -1,4 +1,5 @@
 const express = require("express");
+const SubCategory = require("./subCategoryRoute");
 const router = express.Router();
 const {
   getCategoryValidator,
@@ -13,6 +14,11 @@ const {
   updateCategories,
   deleteCategories,
 } = require("../controllers/categoryMethods.js");
+
+//nested router
+//add subCategries routes in  Gategory routes
+//add { mergeParams: true }   express.Router({ mergeParams: true }); in subCategories routes
+router.use("/:categoryId/subcategories", SubCategory);
 
 router
   .route("/")

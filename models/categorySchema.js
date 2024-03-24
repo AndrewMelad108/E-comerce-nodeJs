@@ -5,6 +5,7 @@ const category = new Schema(
   {
     name: {
       type: String,
+      trim: true,
       required: [true, "Category required "],
       minLength: [3, "Too short  category name "],
       maxLength: [32, "Too long  category name "],
