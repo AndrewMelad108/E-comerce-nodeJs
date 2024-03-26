@@ -19,6 +19,7 @@ router
   .route("/:id")
   .get(getBrandValidator, getSpecificBrand)
   .put(updateBrandValidator, updateBrands)
+  .patch(updateBrandValidator, updateBrands)
   .delete(deleteBrandValidator, deleteBrands);
 
 module.exports = router;

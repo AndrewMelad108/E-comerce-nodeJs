@@ -22,7 +22,7 @@ const product = new Schema(
     price: {
       type: Number,
       required: [true, "Price must be required"],
-      max: [20, "Too long  product price "],
+      max: [20000000000000000000000000000000, "Too long  product price "],
     },
     priceAfterDiscount: {
       type: Number,
@@ -59,7 +59,6 @@ const product = new Schema(
     },
     rating: {
       type: Number,
-      required: [true, "Rating must be required"],
       min: [1, "Rating must be greater than 1"],
       max: [5, "Rating must be less than 5"],
       default: 1,

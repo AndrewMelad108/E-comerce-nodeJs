@@ -22,6 +22,7 @@ router
   .route("/:id")
   .get(getProductValidator, getSpecificProduct)
   .put(updateProductValidator, updateProducts)
+  .patch(updateProductValidator, updateProducts)
   .delete(deleteProductValidator, deleteProducts);
 
 module.exports = router;

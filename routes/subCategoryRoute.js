@@ -24,5 +24,6 @@ router
   .route("/:id")
   .get(getSubSpecificCategoryValidator, getSpecificSubCategory)
   .put(updateSubCategoryValidator, updateSubCategories)
+  .patch(updateSubCategoryValidator, updateSubCategories)
   .delete(deleteSubCategoryValidator, deleteSubCategories);
 module.exports = router;

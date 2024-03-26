@@ -10,7 +10,11 @@ const getListOfProducts = asyncHandler(async (req, res, next) => {
   const limit = req.query.limit * 1 || 5;
   const page = req.query.page * 1 || 1;
   const skip = (page - 1) * limit;
-  let allProducts = await product.find().skip(skip).limit(limit);
+  let allProducts = await product
+    .find()
+    .skip(skip)
+    .limit(limit)
+    .populate("category");
   res.status(200).json({
     success: true,
     page,
@@ -23,7 +27,7 @@ const getListOfProducts = asyncHandler(async (req, res, next) => {
 //@access         Public
 const getSpecificProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
-  let specificProduct = await product.findById(id);
+  let specificProduct = await product.findById(id).populate("category");
   if (!specificProduct) {
     return next(new ApiError("Product not found", 404));
   }
@@ -73,41 +77,10 @@ const addProduct = asyncHandler(async (req, res, next) => {
 //@access         Private
 const updateProducts = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
-  const {
-    title,
-    images,
-    description,
-    price,
-    priceAfterDiscount,
-    quantity,
-    sold,
-    colors,
-    imageCover,
-    category,
-    subcategory,
-    brand,
-    rating,
-    ratingsQuantity,
-  } = req.body;
+  req.body.slug = req.body.title;
   let updateProduct = await product.findByIdAndUpdate(
     { _id: id }, // get data by id
-    {
-      title,
-      slug: slugify(title),
-      description,
-      price,
-      priceAfterDiscount,
-      quantity,
-      sold,
-      images,
-      colors,
-      imageCover,
-      category,
-      subcategory,
-      brand,
-      rating,
-      ratingsQuantity,
-    },
+    req.body,
     {
       new: true, // return new Product
     }
@@ -115,7 +88,7 @@ const updateProducts = asyncHandler(async (req, res, next) => {
   if (!updateProduct) {
     return next(new ApiError("Product not found", 404));
   }
-  res.status(200).json({ category: updateProduct });
+  res.status(200).json({ data: updateProduct });
 });
 // @desc Delete      Product
 // @route DELETE    /api/v1/products/:id
