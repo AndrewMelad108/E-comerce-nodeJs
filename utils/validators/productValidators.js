@@ -77,7 +77,7 @@ exports.createProductValidator = [
     .notEmpty()
     .withMessage("Producy must belong to category")
     .isMongoId()
-    .withMessage("category id must be required")
+    .withMessage("category id must be required") //check category in database or not
     .custom(async (categoryId) => {
       const category = await Category.findById(categoryId);
       if (!category) {
@@ -88,12 +88,29 @@ exports.createProductValidator = [
     .optional()
     .isMongoId()
     .withMessage("subcategory id must be required")
+    //check subCategories in database or not
     .custom(async (subCategories) => {
       const existingSubCategories = await subCategory.find({
         _id: { $exists: true, $in: subCategories },
       });
       if (existingSubCategories.length !== subCategories.length) {
         throw new Error(`Cannot find one or more subcategories`);
+      }
+    })
+    // check if subCategories already includes in categories or not
+    .custom(async (value, { req }) => {
+      const subCategoriesIdInDB = [];
+      const subCategories = await subCategory.find({
+        category: req.body.category,
+      });
+      subCategories.forEach((cat) => {
+        subCategoriesIdInDB.push(cat._id.toString());
+      });
+      const checker = await value.every((val) =>
+        subCategoriesIdInDB.includes(val)
+      );
+      if (!checker) {
+        throw new Error(`subcategories must be belong to category`);
       }
     }),
   check("brand")

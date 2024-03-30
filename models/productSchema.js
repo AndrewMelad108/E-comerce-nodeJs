@@ -7,7 +7,7 @@ const product = new Schema(
       trim: true,
       required: [true, "Category required "],
       minLength: [3, "Too short  product title "],
-      maxLength: [32, "Too long  product title "],
+      maxLength: [100, "Too long  product title "],
     },
     slug: {
       type: String,
