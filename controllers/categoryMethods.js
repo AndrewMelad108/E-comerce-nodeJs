@@ -2,19 +2,25 @@ const category = require("../models/categorySchema.js");
 const ApiError = require("../utils/apiError.js");
 const slugify = require("slugify");
 const asyncHandler = require("express-async-handler"); // hnadler error with async await function
+const ApiFeature = require("../utils/apiFeatures.js");
 // @desc Get All Gategoires
 // @route GET   /api/v1/Categories
 //@access         Public
 const getListOfCategories = asyncHandler(async (req, res, next) => {
-  // pagination code
-  const limit = req.query.limit * 1 || 5;
-  const page = req.query.page * 1 || 1;
-  const skip = (page - 1) * limit;
-  let allCategories = await category.find().skip(skip).limit(limit);
+  const categorysCount = await category.countDocuments();
+  const apiFeature = new ApiFeature(category.find(), req.query)
+    .filter()
+    .pagination(categorysCount)
+    .sort()
+    .search()
+    .limitFields();
+  // Execute query
+  const { monogoQuery, paginationObj } = apiFeature;
+  let allCategories = await monogoQuery;
   res.status(200).json({
     success: true,
-    page,
     result: allCategories.length,
+    ...paginationObj,
     data: allCategories,
   });
 });

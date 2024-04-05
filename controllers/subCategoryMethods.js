@@ -2,31 +2,34 @@ const subCategory = require("../models/subCategorySchema.js");
 const ApiError = require("../utils/apiError.js");
 const slugify = require("slugify");
 const asyncHandler = require("express-async-handler");
+const ApiFeature = require("../utils/apiFeatures.js");
 // @desc Get All Gategoires
 // @route GET   /api/v1/subcategories/:category
 //@access         Public
 const getListOfSubCategories = asyncHandler(async (req, res, next) => {
-  // pagination code
-  const limit = req.query.limit * 1 || 5;
-  const page = req.query.page * 1 || 1;
-  const skip = (page - 1) * limit;
   const { categoryId } = req.params;
   let objectFilter = {};
   if (categoryId) {
     objectFilter = { category: categoryId };
   }
-  let allSubCategories = await subCategory
-    .find(objectFilter)
-    .skip(skip)
-    .limit(limit)
-    .populate("category");
+  const subCategorysCount = await subCategory.countDocuments();
+  const apiFeature = new ApiFeature(subCategory.find(), req.query)
+    .filter()
+    .pagination(subCategorysCount)
+    .sort()
+    .search()
+    .limitFields();
+  // Execute query
+  const { monogoQuery, paginationObj } = apiFeature;
+  let allSubCategories = await monogoQuery.find(objectFilter);
   res.status(200).json({
     success: true,
-    page,
     result: allSubCategories.length,
+    ...paginationObj,
     data: allSubCategories,
   });
 });
+
 // @desc Get Specific subGategoires
 // @route GET   /api/v1/subcategories/:category/:id
 //@access         Public

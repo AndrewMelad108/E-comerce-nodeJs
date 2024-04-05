@@ -2,70 +2,25 @@ const product = require("../models/productSchema.js");
 const ApiError = require("../utils/apiError.js");
 const slugify = require("slugify");
 const asyncHandler = require("express-async-handler"); // hnadler error with async await function
+const ApiFeature = require("../utils/apiFeatures.js");
 // @desc Get All Products
 // @route GET   /api/v1/products
 //@access         Public
 const getListOfProducts = asyncHandler(async (req, res, next) => {
-  //1) pagination code
-  const limit = req.query.limit * 1 || 5;
-  const page = req.query.page * 1 || 1;
-  const skip = (page - 1) * limit;
-
-  //2) filter code
-  const excludeFilters = ["page", "limit", "fields", "sort", "word"];
-  const filterQuery = { ...req.query };
-  //filter excludeFilters array from req.query
-  excludeFilters.forEach((item) => {
-    delete filterQuery[item];
-  });
-  let filterQueryAsString = JSON.stringify(filterQuery);
-  filterQueryAsString = filterQueryAsString.replace(
-    /\b(gte|lte|gt|lt)\b/g,
-    (match) => `$${match}`
-  );
-  // monogo Query
-  let monogoQuery = product
-    .find(JSON.parse(filterQueryAsString))
-    .skip(skip)
-    .limit(limit)
-    .populate("category");
-  //3) sort code
-  if (req.query.sort) {
-    //sort=price  ====  Arranged from small to large
-    //sort=-price  ====  Arranged from large to small
-    const sortQuery = req.query.sort.split(",").join(" "); // sort more than field
-    monogoQuery = monogoQuery.sort(sortQuery);
-  } else {
-    monogoQuery = monogoQuery.sort("-createdAt");
-  }
-  //4) select fields code
-  if (req.query.fields) {
-    const fieldsQuery = req.query.fields.split(",").join(" "); // sort more than field
-    monogoQuery = monogoQuery.select(fieldsQuery);
-  } else {
-    monogoQuery = monogoQuery.sort({
-      createdAt: -1,
-    });
-  }
-  //5) search words code
-  if (req.query.word) {
-    const query = {};
-    console.log(typeof req.query.word);
-    query.$or = [
-      { title: { $regex: req.query.word, $options: "i" } },
-      { description: { $regex: req.query.word, $options: "i" } },
-    ];
-    console.log(query.$or[0]);
-    monogoQuery = monogoQuery.find(query);
-  }
-
+  const productsCount = await product.countDocuments();
+  const apiFeature = new ApiFeature(product.find(), req.query)
+    .filter()
+    .pagination(productsCount)
+    .sort()
+    .search("products")
+    .limitFields();
   // Execute query
+  const { monogoQuery, paginationObj } = apiFeature;
   let allProducts = await monogoQuery;
-
   res.status(200).json({
     success: true,
-    page,
     result: allProducts.length,
+    ...paginationObj,
     data: allProducts,
   });
 });

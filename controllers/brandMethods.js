@@ -2,19 +2,25 @@ const brand = require("../models/brandSchema.js");
 const ApiError = require("../utils/apiError.js");
 const slugify = require("slugify");
 const asyncHandler = require("express-async-handler"); // hnadler error with async await function
+const ApiFeature = require("../utils/apiFeatures.js");
 // @desc Get All Brands
 // @route GET   /api/v1/brand
 //@access         Public
 const getListOfBrands = asyncHandler(async (req, res, next) => {
-  // pagination code
-  const limit = req.query.limit * 1 || 5;
-  const page = req.query.page * 1 || 1;
-  const skip = (page - 1) * limit;
-  let allBrands = await brand.find().skip(skip).limit(limit);
+  const brandsCount = await brand.countDocuments();
+  const apiFeature = new ApiFeature(brand.find(), req.query)
+    .filter()
+    .pagination(brandsCount)
+    .sort()
+    .search()
+    .limitFields();
+  // Execute query
+  const { monogoQuery, paginationObj } = apiFeature;
+  let allBrands = await monogoQuery;
   res.status(200).json({
     success: true,
-    page,
     result: allBrands.length,
+    ...paginationObj,
     data: allBrands,
   });
 });
