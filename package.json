@@ -5,6 +5,7 @@
   "main": "app.js",
   "scripts": {
     "start:dev": "nodemon app.js",
+    "start": "node app.js",
     "start:prod": "NODE_ENV=production node app.js",
     "watch": "nodemon --ext *"
   },

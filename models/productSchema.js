@@ -70,7 +70,13 @@ const product = new Schema(
   },
   { timestamps: true }
 );
-
+product.pre(/^find/, function (next) {
+  this.populate({
+    path: "category",
+    select: "name-_id",
+  });
+  next();
+});
 const products = mongoose.model("product", product);
 
 // export the model
