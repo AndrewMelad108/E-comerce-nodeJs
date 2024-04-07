@@ -11,6 +11,7 @@ const category = new Schema(
       maxLength: [32, "Too long  category name "],
       unique: [true, "category must be unique "],
     },
+    image: String,
     slug: {
       type: String,
       lowercase: true,

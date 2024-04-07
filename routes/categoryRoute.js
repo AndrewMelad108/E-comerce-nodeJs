@@ -13,6 +13,8 @@ const {
   getSpecificCategory,
   updateCategories,
   deleteCategories,
+  uploadImagecategories,
+  resizeImage,
 } = require("../controllers/categoryMethods.js");
 
 //nested router
@@ -23,7 +25,12 @@ router.use("/:categoryId/subcategories", SubCategory);
 router
   .route("/")
   .get(getListOfCategories)
-  .post(createCategoryValidator, addCategory);
+  .post(
+    uploadImagecategories,
+    resizeImage,
+    createCategoryValidator,
+    addCategory
+  );
 router
   .route("/:id")
   .get(getCategoryValidator, getSpecificCategory)

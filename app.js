@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
 const categoryRoutes = require("./routes/categoryRoute.js");
@@ -17,7 +18,7 @@ dotenv.config({
 dbConnection();
 
 // Middleware
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "uploads"))); // merged with express.static uploads
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
