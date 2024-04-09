@@ -1,5 +1,6 @@
 const { check } = require("express-validator"); // check ==> check in body or param or query
 const validatorMiddleware = require("../../middlewares/validtorMiddleware");
+const slugify = require("slugify");
 
 exports.getSubSpecificCategoryValidator = [
   check("id")
@@ -15,6 +16,10 @@ exports.updateSubCategoryValidator = [
     .withMessage("Invalid subCategory id")
     .notEmpty()
     .withMessage("SubCategory id is requried"),
+  check("name").custom((value, { req }) => {
+    req.body.slug = slugify(value);
+    return true;
+  }),
   validatorMiddleware,
 ];
 exports.deleteSubCategoryValidator = [
@@ -32,7 +37,11 @@ exports.createSubCategoryValidator = [
     .isLength({ min: 2 })
     .withMessage("Too short  subcategory name ")
     .isLength({ max: 32 })
-    .withMessage("Too long  subcategory name"),
+    .withMessage("Too long  subcategory name")
+    .custom((value, { req }) => {
+      req.body.slug = slugify(value);
+      return true;
+    }),
   check("category")
     .notEmpty()
     .withMessage("subCategory must be belong to category")

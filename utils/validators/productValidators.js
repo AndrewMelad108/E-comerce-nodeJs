@@ -2,7 +2,7 @@ const { check } = require("express-validator"); // check ==> check in body or pa
 const validatorMiddleware = require("../../middlewares/validtorMiddleware");
 const Category = require("../../models/categorySchema.js");
 const subCategory = require("../../models/subCategorySchema.js");
-const brand = require("../../models/brandSchema.js");
+const slugify = require("slugify");
 exports.getProductValidator = [
   check("id").isMongoId().withMessage("Invalid Product id"),
   validatorMiddleware,
@@ -13,14 +13,16 @@ exports.updateProductValidator = [
     .withMessage("Product id is requried")
     .isMongoId()
     .withMessage("Invalid Product id"),
+  check("title").custom((value, { req }) => {
+    req.body.slug = slugify(value);
+    return true;
+  }),
   validatorMiddleware,
 ];
-
 exports.deleteProductValidator = [
   check("id").isMongoId().withMessage("Invalid Product id"),
   validatorMiddleware,
 ];
-
 exports.createProductValidator = [
   check("title")
     .notEmpty()
@@ -28,7 +30,11 @@ exports.createProductValidator = [
     .isLength({ min: 3 })
     .withMessage("Too short  Product title ")
     .isLength({ max: 32 })
-    .withMessage("Too long  Product title"),
+    .withMessage("Too long  Product title")
+    .custom((value, { req }) => {
+      req.body.slug = slugify(value);
+      return true;
+    }),
   check("description")
     .notEmpty()
     .withMessage("Description is  requried")
