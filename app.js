@@ -1,10 +1,13 @@
 const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
+
 const categoryRoutes = require("./routes/categoryRoute.js");
 const subCategoryRoutes = require("./routes/subCategoryRoute.js");
 const brandRoutes = require("./routes/brandRoute.js");
 const productRoutes = require("./routes/productRoute.js");
+const userRoutes = require("./routes/userRoute.js");
+
 const dbConnection = require("./config/database");
 const ApiError = require("./utils/apiError");
 const globalError = require("./middlewares/errormiddleware.js");
@@ -33,6 +36,7 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/subcategories", subCategoryRoutes);
 app.use("/api/v1/brands", brandRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/users", userRoutes);
 
 //handle Error in route is not supported
 app.all("*", (req, res, next) => {
