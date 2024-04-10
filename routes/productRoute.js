@@ -12,17 +12,24 @@ const {
   getSpecificProduct,
   updateProducts,
   deleteProducts,
+  uploadProductImage,
+  resizeImages,
 } = require("../controllers/productMethods.js");
 
 router
   .route("/")
   .get(getListOfProducts)
-  .post(createProductValidator, addProduct);
+  .post(uploadProductImage, resizeImages, createProductValidator, addProduct);
 router
   .route("/:id")
   .get(getProductValidator, getSpecificProduct)
-  .put(updateProductValidator, updateProducts)
-  .patch(updateProductValidator, updateProducts)
+  .put(uploadProductImage, resizeImages, updateProductValidator, updateProducts)
+  .patch(
+    uploadProductImage,
+    resizeImages,
+    updateProductValidator,
+    updateProducts
+  )
   .delete(deleteProductValidator, deleteProducts);
 
 module.exports = router;

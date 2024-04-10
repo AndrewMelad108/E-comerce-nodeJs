@@ -19,7 +19,13 @@ const category = new Schema(
   },
   { timestamps: true }
 );
-
+// findAllCategory / findOneCategory
+category.post("init", function (doc) {
+  if (doc.image) {
+    const imageUrl = `${process.env.DEPLOYMENT_URL}/categories/${doc.image}`;
+    doc.image = imageUrl;
+  }
+});
 const categorys = mongoose.model("category", category);
 
 // export the model

@@ -39,7 +39,6 @@ const deleteOne = (Model) =>
         new: false,
       }
     );
-    console.log(document);
     if (!document) {
       return next(new ApiError(`${Model} not found`, 404));
     }

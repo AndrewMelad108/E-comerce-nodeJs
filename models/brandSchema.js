@@ -21,7 +21,12 @@ const brand = new Schema(
   },
   { timestamps: true }
 );
-
+brand.post("init", function (doc) {
+  if (doc.image) {
+    const imageUrl = `${process.env.DEPLOYMENT_URL}/categories/${doc.image}`;
+    doc.image = imageUrl;
+  }
+});
 const brands = mongoose.model("brand", brand);
 
 // export the model

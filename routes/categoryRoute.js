@@ -34,8 +34,18 @@ router
 router
   .route("/:id")
   .get(getCategoryValidator, getSpecificCategory)
-  .put(updateCategoryValidator, updateCategories)
-  .patch(updateCategoryValidator, updateCategories)
+  .put(
+    uploadImagecategories,
+    resizeImage,
+    updateCategoryValidator,
+    updateCategories
+  )
+  .patch(
+    uploadImagecategories,
+    resizeImage,
+    updateCategoryValidator,
+    updateCategories
+  )
   .delete(deleteCategoryValidator, deleteCategories);
 
 module.exports = router;

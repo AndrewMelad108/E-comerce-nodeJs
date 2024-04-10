@@ -7,10 +7,12 @@ exports.getCategoryValidator = [
 ];
 exports.updateCategoryValidator = [
   check("id").isMongoId().withMessage("Invalid category id"),
-  check("name").custom((value, { req }) => {
-    req.body.slug = slugify(value);
-    return true;
-  }),
+  check("name")
+    .optional()
+    .custom((value, { req }) => {
+      req.body.slug = slugify(value);
+      return true;
+    }),
   validatorMiddleware,
 ];
 exports.deleteCategoryValidator = [

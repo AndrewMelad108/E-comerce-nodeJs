@@ -13,10 +13,12 @@ exports.updateProductValidator = [
     .withMessage("Product id is requried")
     .isMongoId()
     .withMessage("Invalid Product id"),
-  check("title").custom((value, { req }) => {
-    req.body.slug = slugify(value);
-    return true;
-  }),
+  check("title")
+    .optional()
+    .custom((value, { req }) => {
+      req.body.slug = slugify(value);
+      return true;
+    }),
   validatorMiddleware,
 ];
 exports.deleteProductValidator = [

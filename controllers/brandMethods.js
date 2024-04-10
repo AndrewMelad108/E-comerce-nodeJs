@@ -1,7 +1,26 @@
 const brand = require("../models/brandSchema.js");
-const ApiError = require("../utils/apiError.js");
+const { v4: uuidv4 } = require("uuid");
+const sharp = require("sharp");
 const asyncHandler = require("express-async-handler"); // hnadler error with async await function
 factory = require("./handlersFactory.js");
+const {
+  uploadSingleImage,
+} = require("../middlewares/uploadImageMiddleware.js");
+// upload single image
+const uploadImageBrands = uploadSingleImage("image");
+// resize image
+const resizeImage = asyncHandler(async (req, res, next) => {
+  const filename = `brand-${uuidv4()}-${Date.now()}.jpeg`;
+  await sharp(req.file.buffer)
+    .resize(600, 600)
+    .toFormat("jpeg")
+    .jpeg({
+      quality: 90,
+    })
+    .toFile(`uploads/brands/${filename}`);
+  req.body.image = filename;
+  next();
+});
 // @desc Get All Brands
 // @route GET   /api/v1/brand
 //@access         Public
@@ -28,4 +47,6 @@ module.exports = {
   getSpecificBrand,
   updateBrands,
   deleteBrands,
+  uploadImageBrands,
+  resizeImage,
 };

@@ -77,6 +77,20 @@ product.pre(/^find/, function (next) {
   });
   next();
 });
+product.post("init", function (doc) {
+  if (doc.imageCover) {
+    doc.imageCover = `${process.env.DEPLOYMENT_URL}/products/${doc.imageCover}`;
+    doc.images = doc.imageCover;
+  }
+  if (doc.images) {
+    imageList = [];
+    doc.images.forEach((image) => {
+      let imageURl = `${process.env.DEPLOYMENT_URL}/products/${image}`;
+      imageList.push(imageURl);
+    });
+    doc.images = imageList;
+  }
+});
 const products = mongoose.model("product", product);
 
 // export the model

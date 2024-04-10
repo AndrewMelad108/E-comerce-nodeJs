@@ -12,14 +12,19 @@ const {
   getSpecificBrand,
   updateBrands,
   deleteBrands,
+  uploadImageBrands,
+  resizeImage,
 } = require("../controllers/brandMethods.js");
 
-router.route("/").get(getListOfBrands).post(createBrandValidator, addBrand);
+router
+  .route("/")
+  .get(getListOfBrands)
+  .post(uploadImageBrands, resizeImage, createBrandValidator, addBrand);
 router
   .route("/:id")
   .get(getBrandValidator, getSpecificBrand)
-  .put(updateBrandValidator, updateBrands)
-  .patch(updateBrandValidator, updateBrands)
+  .put(uploadImageBrands, resizeImage, updateBrandValidator, updateBrands)
+  .patch(uploadImageBrands, resizeImage, updateBrandValidator, updateBrands)
   .delete(deleteBrandValidator, deleteBrands);
 
 module.exports = router;
