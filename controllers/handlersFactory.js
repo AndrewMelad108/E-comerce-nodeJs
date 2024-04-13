@@ -46,10 +46,14 @@ const deleteOne = (Model) =>
   });
 const updateOne = (Model) =>
   asyncHandler(async (req, res, next) => {
+    if (req.body.password) {
+      const filterPassword = { ...req.body };
+      delete filterPassword["password"];
+    }
     const { id } = req.params;
     let document = await Model.findByIdAndUpdate(
       { _id: id }, // get data by id
-      { ...req.body }, //updateDocument
+      req.body.password ? { ...filterPassword } : { ...req.body }, //updateDocument
       {
         new: true, // return new Document
       }

@@ -1,6 +1,7 @@
 const User = require("../models/userSchema");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
+const bcrypt = require("bcrypt");
 const asyncHandler = require("express-async-handler"); // hnadler error with async await function
 factory = require("./handlersFactory.js");
 const {
@@ -18,7 +19,7 @@ const resizeImage = asyncHandler(async (req, res, next) => {
       quality: 90,
     })
     .toFile(`uploads/users/${filename}`);
-  req.body.image = filename;
+  req.body.profileImage = filename;
   next();
 });
 // @desc Get All Users
@@ -41,6 +42,25 @@ const updateUsers = factory.updateOne(User);
 // @route DELETE    /api/v1/users/:id
 //@access         Private
 const deleteUsers = factory.deleteOne(User);
+// @desc Change Users Password
+// @route DELETE    /api/v1/users/change-password/:id
+//@access         Private
+const changeUserpassword = asyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+  const { password } = req.body;
+  const user = await User.findByIdAndUpdate(
+    { _id: id },
+    { password: await bcrypt.hash(password, 12) },
+    { new: true }
+  );
+  if (!user) {
+    return next(new ApiError("User not found", 404));
+  }
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
 module.exports = {
   getListOfUsers,
   addUsers,
@@ -49,4 +69,5 @@ module.exports = {
   deleteUsers,
   uploadImageUsers,
   resizeImage,
+  changeUserpassword,
 };

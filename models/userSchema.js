@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
 const Schema = mongoose.Schema;
 const user = new Schema(
   {
@@ -41,8 +42,23 @@ const user = new Schema(
   },
   { timestamps: true }
 );
-
+user.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+user.post("init", function (doc) {
+  if (doc.profileImage) {
+    const imageUrl = `${process.env.DEPLOYMENT_URL}/users/${doc.profileImage}`;
+    doc.profileImage = imageUrl;
+  }
+});
+user.post("save", function (doc) {
+  if (doc.profileImage) {
+    const imageUrl = `${process.env.DEPLOYMENT_URL}/users/${doc.profileImage}`;
+    doc.profileImage = imageUrl;
+  }
+});
 const User = mongoose.model("user", user);
-
 // export the model
 module.exports = User;
