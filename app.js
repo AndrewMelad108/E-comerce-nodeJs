@@ -7,6 +7,7 @@ const subCategoryRoutes = require("./routes/subCategoryRoute.js");
 const brandRoutes = require("./routes/brandRoute.js");
 const productRoutes = require("./routes/productRoute.js");
 const userRoutes = require("./routes/userRoute.js");
+const authRoutes = require("./routes/authRoute.js");
 
 const dbConnection = require("./config/database");
 const ApiError = require("./utils/apiError");
@@ -37,6 +38,7 @@ app.use("/api/v1/subcategories", subCategoryRoutes);
 app.use("/api/v1/brands", brandRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 //handle Error in route is not supported
 app.all("*", (req, res, next) => {
