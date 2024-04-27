@@ -29,10 +29,11 @@ const user = new Schema(
       minLength: [8, "Too short password "],
       maxLength: [32, "Too long password "],
     },
+    passwordChangedAt: Date,
     role: {
       type: String,
       default: "user",
-      enum: ["user", "admin"],
+      enum: ["user", "admin", "manager"],
       lowercase: true,
     },
     active: {

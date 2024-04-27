@@ -16,6 +16,7 @@ const {
   uploadImagecategories,
   resizeImage,
 } = require("../controllers/categoryMethods.js");
+const authServices = require("../controllers/authMethods.js");
 
 //nested router
 //add subCategries routes in  Gategory routes
@@ -24,8 +25,13 @@ router.use("/:categoryId/subcategories", SubCategory);
 
 router
   .route("/")
-  .get(getListOfCategories)
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getListOfCategories
+  )
   .post(
+    authServices.protect,
     uploadImagecategories,
     resizeImage,
     createCategoryValidator,

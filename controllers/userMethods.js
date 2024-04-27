@@ -50,7 +50,10 @@ const changeUserpassword = asyncHandler(async (req, res, next) => {
   const { password } = req.body;
   const user = await User.findByIdAndUpdate(
     { _id: id },
-    { password: await bcrypt.hash(password, 12) },
+    {
+      password: await bcrypt.hash(password, 12),
+      passwordChangedAt: Date.now(),
+    },
     { new: true }
   );
   if (!user) {

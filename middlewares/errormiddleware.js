@@ -1,6 +1,15 @@
+const ApiError = require("../utils/apiError");
+const handleErrorJWTSignature = () => {
+  return new ApiError("invalid token , please login again", 401);
+};
+const handleErrorJWTExpired = () => {
+  return new ApiError("jwt expired,please login again", 401);
+};
 const globalError = (error, req, res, next) => {
   error.statusCode = error.statusCode || 500;
   error.status = error.status || "error";
+  if (error.message === "invalid signature") error = handleErrorJWTSignature(); // handle JWt signature error message
+  if (error.message === "jwt expired") error = handleErrorJWTExpired(); // handle JWt signature error message
   if (process.env.NODE_ENV === "production") {
     sendErrorForProd(res, error);
   } else {
