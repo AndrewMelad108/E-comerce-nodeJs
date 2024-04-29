@@ -15,16 +15,37 @@ const {
   uploadProductImage,
   resizeImages,
 } = require("../controllers/productMethods.js");
-
+const authServices = require("../controllers/authMethods.js");
 router
   .route("/")
   .get(getListOfProducts)
-  .post(uploadProductImage, resizeImages, createProductValidator, addProduct);
+  .post(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadProductImage,
+    resizeImages,
+    createProductValidator,
+    addProduct
+  );
 router
   .route("/:id")
-  .get(getProductValidator, getSpecificProduct)
-  .put(uploadProductImage, resizeImages, updateProductValidator, updateProducts)
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getProductValidator,
+    getSpecificProduct
+  )
+  .put(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadProductImage,
+    resizeImages,
+    updateProductValidator,
+    updateProducts
+  )
   .patch(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
     uploadProductImage,
     resizeImages,
     updateProductValidator,

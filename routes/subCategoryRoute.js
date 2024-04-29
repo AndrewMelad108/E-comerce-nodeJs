@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router({ mergeParams: true });
+const authServices = require("../controllers/authMethods.js");
 const {
   addSubCategory,
   getListOfSubCategories,
@@ -22,8 +23,28 @@ router
 
 router
   .route("/:id")
-  .get(getSubSpecificCategoryValidator, getSpecificSubCategory)
-  .put(updateSubCategoryValidator, updateSubCategories)
-  .patch(updateSubCategoryValidator, updateSubCategories)
-  .delete(deleteSubCategoryValidator, deleteSubCategories);
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getSubSpecificCategoryValidator,
+    getSpecificSubCategory
+  )
+  .put(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    updateSubCategoryValidator,
+    updateSubCategories
+  )
+  .patch(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    updateSubCategoryValidator,
+    updateSubCategories
+  )
+  .delete(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    deleteSubCategoryValidator,
+    deleteSubCategories
+  );
 module.exports = router;

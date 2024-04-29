@@ -23,6 +23,9 @@ const user = new Schema(
     },
     profileImage: String,
     phone: String,
+    passwordResetCode: String,
+    passwordResetCodeExpires: String,
+    passwordResetVerified: Boolean,
     password: {
       type: String,
       required: [true, "password required "],

@@ -15,16 +15,47 @@ const {
   uploadImageBrands,
   resizeImage,
 } = require("../controllers/brandMethods.js");
-
+const authServices = require("../controllers/authMethods.js");
 router
   .route("/")
   .get(getListOfBrands)
-  .post(uploadImageBrands, resizeImage, createBrandValidator, addBrand);
+  .post(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageBrands,
+    resizeImage,
+    createBrandValidator,
+    addBrand
+  );
 router
   .route("/:id")
-  .get(getBrandValidator, getSpecificBrand)
-  .put(uploadImageBrands, resizeImage, updateBrandValidator, updateBrands)
-  .patch(uploadImageBrands, resizeImage, updateBrandValidator, updateBrands)
-  .delete(deleteBrandValidator, deleteBrands);
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getBrandValidator,
+    getSpecificBrand
+  )
+  .put(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageBrands,
+    resizeImage,
+    updateBrandValidator,
+    updateBrands
+  )
+  .patch(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageBrands,
+    resizeImage,
+    updateBrandValidator,
+    updateBrands
+  )
+  .delete(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    deleteBrandValidator,
+    deleteBrands
+  );
 
 module.exports = router;

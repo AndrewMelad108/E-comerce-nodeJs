@@ -100,3 +100,11 @@ exports.loginValidator = [
     }),
   validatorMiddleware,
 ];
+exports.forgetPasswordValidator = [
+  check("email")
+    .notEmpty()
+    .withMessage("email requried")
+    .isEmail()
+    .withMessage("invalid email address"),
+  validatorMiddleware,
+];

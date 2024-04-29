@@ -1,8 +1,11 @@
-const User = require("../models/userSchema");
+const crypto = require("crypto");
+const bcrypt = require("bcrypt");
 const asyncHandler = require("express-async-handler");
+
+const User = require("../models/userSchema");
 const jwt = require("jsonwebtoken");
 const ApiError = require("../utils/apiError.js");
-const bcrypt = require("bcrypt");
+const { sendEmail } = require("../utils/sendEmail.js");
 // @desc         Signup
 // @route GET   /api/v1/auth/signup
 //@access         Public
@@ -112,9 +115,7 @@ const protect = asyncHandler(async (req, res, next) => {
   next();
 });
 const allowedTo = (...roles) => {
-  console.log(roles);
   return asyncHandler(async (req, res, next) => {
-    console.log(req.user.role);
     if (roles.includes(req.user.role)) {
       return next();
     } else {
@@ -124,5 +125,43 @@ const allowedTo = (...roles) => {
     }
   });
 };
+const forgotPassword = asyncHandler(async (req, res, next) => {
+  //1)get user information by email
+  const user = await User.findOne({ email: req.body.email });
+  if (!user) {
+    return next(new ApiError("User not found", 404));
+  }
+  //2) generate remdom 6 digits and hash code
+  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const hashResetCode = crypto
+    .createHash("sha256")
+    .update(resetCode)
+    .digest("hex");
+  user.passwordResetCode = hashResetCode;
+  // add expiration time code
+  user.passwordResetExpires = Date.now() + 6000000;
+  user.passwordResetVerified = false;
+  let userUpdated = await User.findByIdAndUpdate(
+    { _id: user._id },
+    { ...user },
+    {
+      new: true,
+    }
+  );
+  //3) send code to  email of user
+  if (userUpdated) {
+    await sendEmail({
+      email: req.body.email,
+      subject: "Password Reset Code",
+      message: `Your password reset code is ${resetCode}`,
+      // Optionally, customize HTML content for better presentation
+      html: `<p>Your password reset code is <strong>${resetCode}</strong></p>`,
+    });
 
-module.exports = { signup, login, protect, allowedTo };
+    res.status(200).json({
+      success: true,
+      message: "Email sent successfully",
+    });
+  }
+});
+module.exports = { signup, login, protect, allowedTo, forgotPassword };

@@ -25,13 +25,10 @@ router.use("/:categoryId/subcategories", SubCategory);
 
 router
   .route("/")
-  .get(
-    authServices.protect,
-    authServices.allowedTo("admin", "manager"),
-    getListOfCategories
-  )
+  .get(getListOfCategories)
   .post(
     authServices.protect,
+    authServices.allowedTo("admin", "manager"),
     uploadImagecategories,
     resizeImage,
     createCategoryValidator,
@@ -39,19 +36,33 @@ router
   );
 router
   .route("/:id")
-  .get(getCategoryValidator, getSpecificCategory)
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getCategoryValidator,
+    getSpecificCategory
+  )
   .put(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
     uploadImagecategories,
     resizeImage,
     updateCategoryValidator,
     updateCategories
   )
   .patch(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
     uploadImagecategories,
     resizeImage,
     updateCategoryValidator,
     updateCategories
   )
-  .delete(deleteCategoryValidator, deleteCategories);
+  .delete(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    deleteCategoryValidator,
+    deleteCategories
+  );
 
 module.exports = router;

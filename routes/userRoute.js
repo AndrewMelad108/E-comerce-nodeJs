@@ -17,19 +17,50 @@ const {
   resizeImage,
   changeUserpassword,
 } = require("../controllers/userMethods.js");
-
+const authServices = require("../controllers/authMethods.js");
 router
   .route("/change-user-password/:id")
   .patch(changePasswordValidator, changeUserpassword);
 router
   .route("/")
   .get(getListOfUsers)
-  .post(uploadImageUsers, resizeImage, createUserValidator, addUsers);
+  .post(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageUsers,
+    resizeImage,
+    createUserValidator,
+    addUsers
+  );
 router
   .route("/:id")
-  .get(getUserValidator, getSpecificUser)
-  .put(uploadImageUsers, resizeImage, updateUserValidator, updateUsers)
-  .patch(uploadImageUsers, resizeImage, updateUserValidator, updateUsers)
-  .delete(deleteUserValidator, deleteUsers);
+  .get(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    getUserValidator,
+    getSpecificUser
+  )
+  .put(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageUsers,
+    resizeImage,
+    updateUserValidator,
+    updateUsers
+  )
+  .patch(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    uploadImageUsers,
+    resizeImage,
+    updateUserValidator,
+    updateUsers
+  )
+  .delete(
+    authServices.protect,
+    authServices.allowedTo("admin", "manager"),
+    deleteUserValidator,
+    deleteUsers
+  );
 
 module.exports = router;
