@@ -7,7 +7,7 @@ const sendEmail = async (options) => {
     secure: true, // Use `true` for port 465, `false` === 587 for all other ports
     auth: {
       user: "andrewmelad108@gmail.com",
-      pass: "andrioandrio00",
+      pass: "0000000000000000000000000000",
     },
   });
   //2) Define email options (  like form ,to,subject,message)
