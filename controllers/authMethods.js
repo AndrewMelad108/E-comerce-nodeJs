@@ -149,19 +149,24 @@ const forgotPassword = asyncHandler(async (req, res, next) => {
     }
   );
   //3) send code to  email of user
-  if (userUpdated) {
-    await sendEmail({
-      email: req.body.email,
-      subject: "verified Email",
-      message: `Your password reset code is ${resetCode}`,
-      // Optionally, customize HTML content for better presentation
-      html: `<p>Your password reset code is <strong>${resetCode}</strong></p>`,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "Email sent successfully",
-    });
-  }
+  await sendEmail({
+    email: req.body.email,
+    subject: "Reset Password",
+    message: `Your password reset code is ${resetCode}`,
+    // Optionally, customize HTML content for better presentation
+    html: `<div class='container' style='text-align: center'>
+    <h1 >AM-Store</h1>
+    <img src="https://static.vecteezy.com/system/resources/previews/007/536/069/non_2x/password-reset-icon-for-apps-vector.jpg" alt="Reset Password" style="display: block; margin: 0 auto; max-width: 100%; height:150px" />
+    <br/><br/>
+    <p>Your password reset code</p>
+    <strong>${resetCode}</strong>
+    <p>To reset your password, please click the following button:</p>
+    <a href="https://example.com/reset-password" style="display: inline-block; background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin:auto">Reset Password</a>
+  </div>`,
+  });
+  res.status(200).json({
+    success: true,
+    message: "Email sent successfully",
+  });
 });
 module.exports = { signup, login, protect, allowedTo, forgotPassword };
