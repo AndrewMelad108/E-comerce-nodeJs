@@ -24,7 +24,7 @@ const user = new Schema(
     profileImage: String,
     phone: String,
     passwordResetCode: String,
-    passwordResetCodeExpires: String,
+    passwordResetCodeExpires: Date,
     passwordResetVerified: Boolean,
     password: {
       type: String,

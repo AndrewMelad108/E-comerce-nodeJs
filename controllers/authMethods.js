@@ -79,6 +79,8 @@ const login = asyncHandler(async (req, res, next) => {
     token: token,
   });
 });
+// @desc         Protect with roles
+//@access         Public
 const protect = asyncHandler(async (req, res, next) => {
   let token;
   // 1) check token is exist or not
@@ -125,6 +127,9 @@ const allowedTo = (...roles) => {
     }
   });
 };
+// @desc         forgotPassword
+// @route GET   /api/v1/auth/forgot-password
+//@access         Public
 const forgotPassword = asyncHandler(async (req, res, next) => {
   //1)get user information by email
   const user = await User.findOne({ email: req.body.email });
@@ -139,7 +144,7 @@ const forgotPassword = asyncHandler(async (req, res, next) => {
     .digest("hex");
   user.passwordResetCode = hashResetCode;
   // add expiration time code
-  user.passwordResetExpires = Date.now() + 6000000;
+  user.passwordResetCodeExpires = Date.now() + 60 * 10 * 1000;
   user.passwordResetVerified = false;
   let userUpdated = await User.findByIdAndUpdate(
     { _id: user._id },
@@ -149,24 +154,86 @@ const forgotPassword = asyncHandler(async (req, res, next) => {
     }
   );
   //3) send code to  email of user
-  await sendEmail({
-    email: req.body.email,
-    subject: "Reset Password",
-    message: `Your password reset code is ${resetCode}`,
-    // Optionally, customize HTML content for better presentation
-    html: `<div class='container' style='text-align: center'>
-    <h1 >AM-Store</h1>
-    <img src="https://static.vecteezy.com/system/resources/previews/007/536/069/non_2x/password-reset-icon-for-apps-vector.jpg" alt="Reset Password" style="display: block; margin: 0 auto; max-width: 100%; height:150px" />
-    <br/><br/>
-    <p>Your password reset code</p>
-    <strong>${resetCode}</strong>
-    <p>To reset your password, please click the following button:</p>
-    <a href="https://example.com/reset-password" style="display: inline-block; background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin:auto">Reset Password</a>
-  </div>`,
-  });
+  try {
+    await sendEmail({
+      email: req.body.email,
+      subject: "Reset Password",
+      message: `Your password reset code is ${resetCode}`,
+      // Optionally, customize HTML content for better presentation
+      html: `<div class='container' style='text-align: center'>
+      <h1 >AM-Store</h1>
+      <img src="https://static.vecteezy.com/system/resources/previews/007/536/069/non_2x/password-reset-icon-for-apps-vector.jpg" alt="Reset Password" style="display: block; margin: 0 auto; max-width: 100%; height:150px" />
+      <br/><br/>
+      <p>Your password reset code</p>
+      <strong>${resetCode}</strong>
+      <p>To reset your password, please click the following button:</p>
+      <a href="https://example.com/reset-password" style="display: inline-block; background-color: #007bff; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin:auto">Reset Password</a>
+    </div>`,
+    });
+  } catch (error) {
+    user.passwordResetCode = undefined;
+    user.passwordResetExpires = undefined;
+    user.passwordResetVerified = undefined;
+    return next(new ApiError("There an error to send Email", 500));
+  }
   res.status(200).json({
     success: true,
     message: "Email sent successfully",
   });
 });
-module.exports = { signup, login, protect, allowedTo, forgotPassword };
+// @desc         verifyResetPassword
+// @route GET   /api/v1/auth/verify-reset-code
+//@access         Public
+const verifyResetPassword = asyncHandler(async (req, res, next) => {
+  const { code } = req.body;
+  const hashResetCode = crypto.createHash("sha256").update(code).digest("hex");
+  const user = await User.findOne({
+    passwordResetCode: hashResetCode,
+    passwordResetCodeExpires: { $gt: Date.now() },
+  });
+  if (!user) {
+    return next(new ApiError("Reset code invalid  or Expired ", 400));
+  }
+  user.passwordResetVerified = true;
+  let userUpdated = await User.findByIdAndUpdate(
+    { _id: user._id },
+    { ...user },
+    {
+      new: false,
+    }
+  );
+  res.status(200).json({
+    success: true,
+    message: "Reset code verified successfully",
+  });
+});
+// @desc         resetPassword
+// @route GET   /api/v1/auth/reset-password
+//@access         Public
+const resetPassword = asyncHandler(async (req, res, next) => {
+  const user = await User.findOne(req.params.email);
+  if (!user) {
+    return next(new ApiError("User not found", 404));
+  }
+  if (!user.passwordResetVerified) {
+    return next(new ApiError("Reset code invalid  or Expired ", 400));
+  }
+  user.password = req.body.password;
+  user.passwordResetCode = undefined;
+  user.passwordResetExpires = undefined;
+  user.passwordResetVerified = undefined;
+  await user.save();
+  res.status(200).json({
+    success: true,
+    message: "Password reset successfully",
+  });
+});
+module.exports = {
+  signup,
+  login,
+  protect,
+  allowedTo,
+  forgotPassword,
+  verifyResetPassword,
+  resetPassword,
+};

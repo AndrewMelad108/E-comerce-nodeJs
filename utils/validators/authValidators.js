@@ -108,3 +108,51 @@ exports.forgetPasswordValidator = [
     .withMessage("invalid email address"),
   validatorMiddleware,
 ];
+exports.verifyResetPasswordValidator = [
+  check("code")
+    .notEmpty()
+    .withMessage("reset code requried")
+    .isLength({
+      min: 6,
+      max: 6,
+    })
+    .withMessage("The code consists of 6 numbers"),
+  validatorMiddleware,
+];
+exports.resetPasswordValidator = [
+  check("email")
+    .notEmpty()
+    .withMessage("email requried")
+    .isEmail()
+    .withMessage("invalid email address"),
+  check("password")
+    .notEmpty()
+    .withMessage("password required")
+    .isStrongPassword({
+      minLength: 6,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1,
+      returnScore: false,
+      pointsPerUnique: 1,
+      pointsPerRepeat: 0.5,
+      pointsForContainingLower: 10,
+      pointsForContainingUpper: 10,
+      pointsForContainingNumber: 10,
+      pointsForContainingSymbol: 10,
+    })
+    .withMessage(
+      "confirmPassword must be include letters, numbers , symbols and at least 6 characters"
+    ),
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("confirmPassword requried")
+    .custom((value, { req }) => {
+      if (value !== req.body.password) {
+        throw new Error("Password confirmation incorrect");
+      }
+      return true;
+    }),
+  validatorMiddleware,
+];
