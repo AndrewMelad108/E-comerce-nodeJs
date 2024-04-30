@@ -152,7 +152,7 @@ const forgotPassword = asyncHandler(async (req, res, next) => {
   if (userUpdated) {
     await sendEmail({
       email: req.body.email,
-      subject: "Password Reset Code",
+      subject: "verified Email",
       message: `Your password reset code is ${resetCode}`,
       // Optionally, customize HTML content for better presentation
       html: `<p>Your password reset code is <strong>${resetCode}</strong></p>`,
