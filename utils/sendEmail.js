@@ -18,7 +18,7 @@ const sendEmail = async (options) => {
     text: options.message, // plain text body
     html: options.html, // html body
   };
-  //3) Send email
+  //3) Send email any user
   await transporter.sendMail(info);
 };
 module.exports = { sendEmail };
