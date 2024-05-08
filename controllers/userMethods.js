@@ -11,15 +11,17 @@ const {
 const uploadImageUsers = uploadSingleImage("profileImage");
 // resize image
 const resizeImage = asyncHandler(async (req, res, next) => {
-  const filename = `user-${uuidv4()}-${Date.now()}.jpeg`;
-  await sharp(req.file.buffer)
-    .resize(600, 600)
-    .toFormat("jpeg")
-    .jpeg({
-      quality: 90,
-    })
-    .toFile(`uploads/users/${filename}`);
-  req.body.profileImage = filename;
+  if (req.file) {
+    const filename = `user-${uuidv4()}-${Date.now()}.jpeg`;
+    await sharp(req.file.buffer)
+      .resize(600, 600)
+      .toFormat("jpeg")
+      .jpeg({
+        quality: 90,
+      })
+      .toFile(`uploads/users/${filename}`);
+    req.body.profileImage = filename;
+  }
   next();
 });
 // @desc Get All Users
@@ -64,6 +66,51 @@ const changeUserpassword = asyncHandler(async (req, res, next) => {
     data: user,
   });
 });
+// @desc Get Users Profile
+// @route GET    /api/v1/users/profile
+//@access         Private
+const getUserProfile = asyncHandler(async (req, res, next) => {
+  const user = await User.findOne(req.user.userId);
+  res.status(200).json({
+    success: true,
+    data: {
+      id: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+      profileImage: req.user.profileImage,
+      phone: req.user.phone,
+      role: req.user.role,
+      createdAt: req.user.createdAt,
+      updatedAt: req.user.updatedAt,
+    },
+  });
+});
+// @desc Update Users Profile
+// @route PATCH    /api/v1/users/profile
+//@access         Private
+const updateUserProfile = asyncHandler(async (req, res, next) => {
+  const user = await User.findByIdAndUpdate(
+    { _id: req.user._id },
+    { ...req.body },
+    {
+      new: true,
+    }
+  );
+  console.log(req.body);
+  res.status(200).json({
+    success: true,
+    data: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      profileImage: user.profileImage,
+      phone: user.phone,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    },
+  });
+});
 module.exports = {
   getListOfUsers,
   addUsers,
@@ -73,4 +120,6 @@ module.exports = {
   uploadImageUsers,
   resizeImage,
   changeUserpassword,
+  getUserProfile,
+  updateUserProfile,
 };

@@ -16,6 +16,8 @@ const {
   uploadImageUsers,
   resizeImage,
   changeUserpassword,
+  getUserProfile,
+  updateUserProfile,
 } = require("../controllers/userMethods.js");
 const authServices = require("../controllers/authMethods.js");
 router
@@ -31,6 +33,14 @@ router
     resizeImage,
     createUserValidator,
     addUsers
+  );
+router
+  .route("/profile")
+  .get(authServices.protect, authServices.allowedTo("user"), getUserProfile)
+  .patch(
+    authServices.protect,
+    authServices.allowedTo("user"),
+    updateUserProfile
   );
 router
   .route("/:id")
