@@ -32,6 +32,12 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 
+const corsOpts = {
+  origin: "*",
+  methods: ["GET", "POST", "DELETE", "PUT", "PATCH"],
+};
+
+app.use(cors(corsOpts));
 // Mount application routes
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/subcategories", subCategoryRoutes);
