@@ -1,6 +1,7 @@
 const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
+const cors = require("cors");
 
 const categoryRoutes = require("./routes/categoryRoute.js");
 const subCategoryRoutes = require("./routes/subCategoryRoute.js");
