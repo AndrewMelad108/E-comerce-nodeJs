@@ -62,6 +62,7 @@ const login = asyncHandler(async (req, res, next) => {
       name: user.name,
       email: user.email,
       phone: user.phone,
+      role: user.role,
     },
     process.env.SECRET_KEY_JWT,
     {
@@ -70,7 +71,7 @@ const login = asyncHandler(async (req, res, next) => {
   );
   res.status(201).json({
     success: true,
-    data: {
+    user: {
       userId: user._id,
       name: user.name,
       email: user.email,
