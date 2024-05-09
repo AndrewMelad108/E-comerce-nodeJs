@@ -2,6 +2,7 @@ const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
 const cors = require("cors");
+const dotenv = require("dotenv");
 
 const categoryRoutes = require("./routes/categoryRoute.js");
 const subCategoryRoutes = require("./routes/subCategoryRoute.js");
@@ -13,7 +14,6 @@ const authRoutes = require("./routes/authRoute.js");
 const dbConnection = require("./config/database");
 const ApiError = require("./utils/apiError");
 const globalError = require("./middlewares/errormiddleware.js");
-const dotenv = require("dotenv");
 const app = express();
 dotenv.config({
   path: "config.env",
