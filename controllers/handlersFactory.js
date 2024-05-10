@@ -27,7 +27,7 @@ const getOne = (Model) =>
     if (!document) {
       return next(new ApiError(`${Model} not found`, 404));
     }
-    res.status(200).json({ success: true, data: document });
+    res.status(200).json({ success: true, Model: document });
   });
 const deleteOne = (Model) =>
   asyncHandler(async (req, res, next) => {
